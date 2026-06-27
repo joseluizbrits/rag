@@ -10,7 +10,7 @@ from streamlit.runtime.uploaded_file_manager import UploadedFile
 from src.vector_store import build_vector_store
 
 
-def load_pdf(path):
+def load_pdf(path: str) -> PyPDFLoader:
     loader = PyPDFLoader(path)
 
     return loader.load()

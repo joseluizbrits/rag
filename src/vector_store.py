@@ -16,7 +16,7 @@ def build_vector_store(chunks: list[Document]) -> FAISS:
 def save_vector_store(vector_store: FAISS) -> None:
     vector_store.save_local("vector_store")
 
-def load_vector_store(embeddings):
+def load_vector_store(embeddings: GoogleGenerativeAIEmbeddings) -> FAISS:
     return FAISS.load_local(
         "vector_store",
         embeddings,
