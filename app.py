@@ -1,5 +1,8 @@
+import os
+import tempfile
 import streamlit as st
-from src.ingest import read_pdf, chunk_text
+from src.ingest import load_pdf, split_documents
+
 
 st.set_page_config(
     page_title="AI Knowledge Assistant",
@@ -9,29 +12,24 @@ st.set_page_config(
 st.title("🤖 AI Knowledge Assistant")
 
 st.write(
-    """
-    Faça upload de documentos e converse com eles utilizando IA.
-    """
+    "Faça upload de um PDF para criar uma base de conhecimento."
 )
 
-uploaded_file = st.file_uploader(
-    "Envie um PDF",
-    type=["pdf"]
-)
+uploaded_file = st.file_uploader("Selecione um PDF", type=["pdf"])
 
 if uploaded_file:
-    text = read_pdf(uploaded_file)
 
-    st.write("Primeiros caracteres:")
-    st.text(text[:1000])
+    with tempfile.NamedTemporaryFile(
+        delete=False,
+        suffix=".pdf"
+    ) as tmp_file:
+        tmp_file.write(uploaded_file.getvalue())
+        pdf_path = tmp_file.name
 
-    chunks = chunk_text(text)
+    with st.spinner("Lendo documento..."):
+        documents = load_pdf(pdf_path)
 
-    st.write("Quantidade de chunks:")
-    st.write(len(chunks))
+    with st.spinner("Dividindo em chunks..."):
+        chunks = split_documents(documents)
 
-    st.write("Primeiro chunk:")
-    st.code(chunks[0])
-
-    st.write("Segundo chunk:")
-    st.code(chunks[1])
+    st.write(f"Chunks criados: {len(chunks)}")

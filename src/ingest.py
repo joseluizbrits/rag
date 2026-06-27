@@ -1,27 +1,14 @@
-from pypdf import PdfReader
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
-def read_pdf(file):
-    reader = PdfReader(file)
+def load_pdf(path):
+    loader = PyPDFLoader(path)
 
-    text = ""
-
-    for page in reader.pages:
-        text += page.extract_text()
-
-    return text
+    return loader.load()
 
 
-def chunk_text(text, chunk_size=500, overlap=100):
-    chunks = []
+def split_documents(documents):
+    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
 
-    start = 0
-    while start < len(text):
-        end = start + chunk_size
-
-        chunk = text[start:end]
-        chunks.append(chunk)
-
-        start += chunk_size - overlap
-
-    return chunks
+    return splitter.split_documents(documents)
